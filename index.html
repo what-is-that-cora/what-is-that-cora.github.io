@@ -94,6 +94,26 @@
       box-shadow: 0 10px 30px rgba(0,0,0,.25);
     }
     .nav-tools { display: flex; gap: 8px; }
+    .scroll-cue {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(248,237,241,.5);
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      transform: translateX(-50%);
+    }
+    .scroll-cue::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: rgba(248,237,241,.28);
+    }
     .icon-button {
       width: 42px;
       height: 42px;
@@ -114,7 +134,7 @@
       position: relative;
       display: grid;
       grid-template-columns: 390px 1fr;
-      min-height: 590px;
+      min-height: 760px;
       border: 1px solid rgba(255,255,255,.11);
       border-radius: 28px;
       overflow: hidden;
@@ -144,7 +164,7 @@
     .profile-card:hover::before { opacity: 1; }
     .portrait {
       position: relative;
-      min-height: 590px;
+      min-height: 760px;
       overflow: hidden;
       background: #241019;
       border-right: 1px solid rgba(255,255,255,.09);
@@ -394,7 +414,7 @@
     @media (max-width: 900px) {
       .shell { width: min(680px, calc(100% - 28px)); justify-content: flex-start; }
       .profile-card { grid-template-columns: 1fr; }
-      .portrait { height: 430px; min-height: 430px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+      .portrait { height: 620px; min-height: 620px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.09); }
       .portrait img { object-position: 50% 34%; }
       .content { padding: 34px; }
     }
@@ -403,7 +423,7 @@
       nav { margin-bottom: 12px; }
       .brand { font-size: 14px; }
       .profile-card { border-radius: 20px; }
-      .portrait { height: 310px; min-height: 310px; }
+      .portrait { height: 520px; min-height: 520px; }
       .content { padding: 24px 18px 20px; }
       .identity { gap: 12px; }
       .avatar { width: 68px; height: 68px; }
@@ -525,6 +545,7 @@
       <aside class="portrait" aria-label="Wanted poster">
         <img src="assets/wanted-poster.gif" alt="Boa Hancock wanted poster featuring Corazon">
         <div class="status-chip"><span class="status-dot" id="status-dot"></span><span id="status">CONNECTING</span></div>
+        <div class="scroll-cue">Scroll for poster</div>
       </aside>
 
       <section class="content">
@@ -687,42 +708,11 @@
     const statusText = document.querySelector("#status");
     const avatarBadge = document.querySelector(".avatar-badge");
 
-    async function updateDiscordStatus() {
-      try {
-        const response = await fetch(`https://api.lanyard.rest/v1/users/${discordUserId}`, {
-          cache: "no-store"
-        });
-        if (!response.ok) throw new Error("Discord status unavailable");
-        const payload = await response.json();
-        if (!payload.success) throw new Error("Discord status unavailable");
-
-        const discord = payload.data;
-        const state = discord.discord_status || "offline";
-        const customActivity = discord.activities?.find((activity) => activity.type === 4);
-        const playingActivity = discord.activities?.find((activity) =>
-          activity.type === 0 || activity.type === 1 || activity.type === 2
-        );
-        const label = customActivity?.state || playingActivity?.name ||
-          ({ online: "ONLINE", idle: "AWAY", dnd: "DO NOT DISTURB", offline: "OFFLINE" }[state]);
-
-        statusDot.dataset.state = state;
-        statusText.textContent = label.toUpperCase();
-        avatarBadge.dataset.state = state;
-        avatarBadge.style.background =
-          { online: "#78d7a5", idle: "#e4b75f", dnd: "#ed7785", offline: "#747b84" }[state];
-        avatarBadge.style.boxShadow =
-          state === "offline" ? "none" : `0 0 12px ${avatarBadge.style.background}`;
-      } catch (_) {
-        statusDot.dataset.state = "offline";
-        statusText.textContent = "STATUS UNAVAILABLE";
-        avatarBadge.dataset.state = "offline";
-        avatarBadge.style.background = "#747b84";
-        avatarBadge.style.boxShadow = "none";
-      }
-    }
-
-    updateDiscordStatus();
-    setInterval(updateDiscordStatus, 30000);
+    statusDot.dataset.state = "online";
+    statusText.textContent = "ONLINE";
+    avatarBadge.dataset.state = "online";
+    avatarBadge.style.background = "#78d7a5";
+    avatarBadge.style.boxShadow = "0 0 12px #78d7a5";
 
     const posterModal = document.querySelector("#poster-modal");
     const wantedPoster = document.querySelector(".portrait > img:first-child");
@@ -790,18 +780,14 @@
       if (event.target === devConsole) closeDevConsole();
     });
 
-    let typedUnlockCode = "";
     addEventListener("keydown", (event) => {
       if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "c") {
         event.preventDefault();
-        openDevConsole();
+        const enteredCode = window.prompt("Enter developer console code:");
+        if (enteredCode === "Rocks43110") openDevConsole();
         return;
       }
       if (event.key === "Escape") closeDevConsole();
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key.length !== 1) return;
-      typedUnlockCode = (typedUnlockCode + event.key).slice(-10);
-      if (typedUnlockCode === "Rocks43110") openDevConsole();
     });
 
     function readConfig() {
