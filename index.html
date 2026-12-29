@@ -134,7 +134,7 @@
       position: relative;
       display: grid;
       grid-template-columns: 390px 1fr;
-      min-height: 760px;
+      min-height: 590px;
       border: 1px solid rgba(255,255,255,.11);
       border-radius: 28px;
       overflow: hidden;
@@ -164,7 +164,7 @@
     .profile-card:hover::before { opacity: 1; }
     .portrait {
       position: relative;
-      min-height: 760px;
+      min-height: 590px;
       overflow: hidden;
       background: #241019;
       border-right: 1px solid rgba(255,255,255,.09);
@@ -188,6 +188,44 @@
       inset: 0;
       background: linear-gradient(90deg, transparent 50%, rgba(30,10,17,.25));
       pointer-events: none;
+    }
+    .bounty-section {
+      width: min(720px, 100%);
+      margin: 110px auto 20px;
+      text-align: center;
+      animation: reveal 1s cubic-bezier(.2,.75,.2,1) both;
+    }
+    .bounty-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .bounty-heading::before,
+    .bounty-heading::after {
+      content: "";
+      width: 44px;
+      height: 1px;
+      background: rgba(223,157,177,.55);
+    }
+    .bounty-poster {
+      width: 100%;
+      display: block;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
+      background: rgba(30,10,17,.75);
+      box-shadow: 0 30px 90px rgba(0,0,0,.45);
+      cursor: zoom-in;
+      transition: transform .35s ease, border-color .35s ease;
+    }
+    .bounty-poster:hover {
+      transform: translateY(-5px);
+      border-color: rgba(223,157,177,.38);
     }
     .poster-modal {
       position: fixed;
@@ -414,16 +452,17 @@
     @media (max-width: 900px) {
       .shell { width: min(680px, calc(100% - 28px)); justify-content: flex-start; }
       .profile-card { grid-template-columns: 1fr; }
-      .portrait { height: 620px; min-height: 620px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+      .portrait { height: 430px; min-height: 430px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.09); }
       .portrait img { object-position: 50% 34%; }
       .content { padding: 34px; }
+      .bounty-section { margin-top: 70px; }
     }
     @media (max-width: 560px) {
       .shell { width: calc(100% - 20px); padding: 12px 0 24px; }
       nav { margin-bottom: 12px; }
       .brand { font-size: 14px; }
       .profile-card { border-radius: 20px; }
-      .portrait { height: 520px; min-height: 520px; }
+      .portrait { height: 310px; min-height: 310px; }
       .content { padding: 24px 18px 20px; }
       .identity { gap: 12px; }
       .avatar { width: 68px; height: 68px; }
@@ -542,10 +581,9 @@
     </nav>
 
     <main class="profile-card" id="profile-card">
-      <aside class="portrait" aria-label="Wanted poster">
-        <img src="assets/wanted-poster.gif" alt="Boa Hancock wanted poster featuring Corazon">
+      <aside class="portrait" aria-label="Boa Hancock portrait">
+        <img src="assets/boa-hancock.gif" alt="Animated Boa Hancock portrait">
         <div class="status-chip"><span class="status-dot" id="status-dot"></span><span id="status">CONNECTING</span></div>
-        <div class="scroll-cue">Scroll for poster</div>
       </aside>
 
       <section class="content">
@@ -584,6 +622,11 @@
         </div>
       </section>
     </main>
+
+    <section class="bounty-section" id="bounty" aria-labelledby="bounty-heading">
+      <div class="bounty-heading" id="bounty-heading">Cora's bounty poster</div>
+      <img class="bounty-poster" src="assets/wanted-poster.gif" alt="Full Boa Hancock bounty poster featuring Corazon">
+    </section>
   </div>
 
   <div class="poster-modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="Full wanted poster">
@@ -715,7 +758,7 @@
     avatarBadge.style.boxShadow = "0 0 12px #78d7a5";
 
     const posterModal = document.querySelector("#poster-modal");
-    const wantedPoster = document.querySelector(".portrait > img:first-child");
+    const wantedPoster = document.querySelector(".bounty-poster");
     const closePosterModal = () => posterModal.classList.remove("open");
     wantedPoster.addEventListener("click", () => posterModal.classList.add("open"));
     document.querySelector("#poster-modal-close").addEventListener("click", closePosterModal);
@@ -814,7 +857,7 @@
       document.querySelector(".link[href*='github.com']").href =
         `https://github.com/${next.github}`;
       document.querySelector(".avatar").src = next.avatar;
-      document.querySelector(".portrait > img:first-child").src = next.poster;
+      document.querySelector(".bounty-poster").src = next.poster;
       document.querySelector(".poster-modal img").src = next.poster;
       document.documentElement.style.setProperty("--rose", next.accent);
 
