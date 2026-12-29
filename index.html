@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17070d">
   <meta name="description" content="Cora's personal profile">
-  <title>Corazon — Pirate Empress</title>
+  <title>Welcome to Cora's Page</title>
   <link rel="icon" href="assets/github-pfp.jpg">
   <style>
     :root {
@@ -195,6 +195,52 @@
       text-align: center;
       animation: reveal 1s cubic-bezier(.2,.75,.2,1) both;
     }
+    .below-fold {
+      width: min(820px, 100%);
+      margin: 100px auto 0;
+      display: grid;
+      gap: 18px;
+    }
+    .welcome-panel {
+      padding: clamp(24px, 5vw, 44px);
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 22px;
+      background: rgba(30,10,17,.72);
+      box-shadow: 0 24px 65px rgba(0,0,0,.25);
+      backdrop-filter: blur(16px);
+    }
+    .welcome-panel h2 {
+      margin: 0 0 12px;
+      font: 500 clamp(30px, 5vw, 46px)/1 Georgia, "Times New Roman", serif;
+    }
+    .welcome-panel p {
+      max-width: 650px;
+      margin: 0;
+      color: rgba(248,237,241,.66);
+      line-height: 1.8;
+    }
+    .community-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 24px;
+      border: 1px solid rgba(223,157,177,.25);
+      border-radius: 18px;
+      color: inherit;
+      text-decoration: none;
+      background: linear-gradient(110deg, rgba(143,53,85,.23), rgba(255,255,255,.04));
+      transition: transform .25s ease, border-color .25s ease, background .25s ease;
+    }
+    .community-link:hover {
+      transform: translateY(-4px);
+      border-color: rgba(223,157,177,.56);
+      background: linear-gradient(110deg, rgba(143,53,85,.36), rgba(255,255,255,.07));
+    }
+    .community-copy { display: grid; gap: 5px; }
+    .community-copy strong { font-size: 16px; }
+    .community-copy span { color: rgba(248,237,241,.5); font-size: 13px; }
+    .community-arrow { color: var(--rose); font-size: 24px; }
     .bounty-heading {
       display: inline-flex;
       align-items: center;
@@ -455,6 +501,7 @@
       .portrait { height: 430px; min-height: 430px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.09); }
       .portrait img { object-position: 50% 34%; }
       .content { padding: 34px; }
+      .below-fold { margin-top: 70px; }
       .bounty-section { margin-top: 70px; }
     }
     @media (max-width: 560px) {
@@ -622,6 +669,24 @@
         </div>
       </section>
     </main>
+
+    <section class="below-fold" aria-label="More about Cora">
+      <article class="welcome-panel">
+        <h2>Welcome aboard.</h2>
+        <p>
+          I'm Cora, a software developer who enjoys building things with Rust, Ruby, Python,
+          Java, JavaScript, C, C++, and C#. Take a look around, check out my work on GitHub,
+          and feel free to say hi on Discord.
+        </p>
+      </article>
+      <a class="community-link" href="https://opcdiscord.com" target="_blank" rel="noreferrer">
+        <span class="community-copy">
+          <strong>Join One Piece Community</strong>
+          <span>Meet fellow fans and set sail together · opcdiscord.com</span>
+        </span>
+        <span class="community-arrow" aria-hidden="true">↗</span>
+      </a>
+    </section>
 
     <section class="bounty-section" id="bounty" aria-labelledby="bounty-heading">
       <div class="bounty-heading" id="bounty-heading">Cora's bounty poster</div>
