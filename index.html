@@ -133,15 +133,16 @@
       background: #241019;
       border-right: 1px solid rgba(255,255,255,.09);
     }
-    .portrait img {
+    .portrait > img:first-child {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: 50% 50%;
       filter: saturate(.82) contrast(1.04);
       transition: transform .8s cubic-bezier(.2,.75,.2,1), filter .4s ease;
+      cursor: zoom-in;
     }
-    .profile-card:hover .portrait img {
+    .profile-card:hover .portrait > img:first-child {
       transform: scale(1.035);
       filter: saturate(.95) contrast(1.05);
     }
@@ -168,6 +169,38 @@
     }
     .profile-card:hover .boa-preview {
       transform: rotate(-1deg) translateY(-3px) scale(1.04);
+    }
+    .poster-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(10, 3, 6, .88);
+      backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      transition: .25s ease;
+    }
+    .poster-modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .poster-modal img {
+      max-width: min(720px, 92vw);
+      max-height: 88vh;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 16px;
+      box-shadow: 0 30px 100px rgba(0,0,0,.6);
+      transform: scale(.96);
+      transition: transform .25s ease;
+    }
+    .poster-modal.open img { transform: scale(1); }
+    .poster-modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
     }
     .status-chip {
       position: absolute;
@@ -419,19 +452,24 @@
               <span class="link-icon">GH</span>
               <span class="link-copy"><strong>GitHub</strong><span>View my repositories</span></span>
             </a>
-            <a class="link" href="#" id="discord-link">
+            <a class="link" href="https://discord.com/users/1263620256350343282" target="_blank" rel="noreferrer" id="discord-link">
               <span class="link-icon">DC</span>
-              <span class="link-copy"><strong>Discord</strong><span>Connect with me</span></span>
+              <span class="link-copy"><strong>Discord</strong><span>@_c0raz0n</span></span>
             </a>
           </div>
         </div>
 
         <div class="footer-row">
-          <span>Amazon Lily · East Blue</span>
+          <span>Amazon Lily · Calm Belt</span>
           <span id="clock">00:00:00</span>
         </div>
       </section>
     </main>
+  </div>
+
+  <div class="poster-modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="Full wanted poster">
+    <button class="icon-button poster-modal-close" id="poster-modal-close" aria-label="Close wanted poster">×</button>
+    <img src="assets/wanted-poster.gif" alt="Full Boa Hancock wanted poster featuring Corazon">
   </div>
 
   <script>
@@ -479,10 +517,21 @@
     }
 
     document.querySelector("#petal-button").addEventListener("click", () => dropPetals());
-    document.querySelector("#discord-link").addEventListener("click", (event) => {
-      event.preventDefault();
-      document.querySelector("#status").textContent = "CONTACT VIA GITHUB";
+    document.querySelector("#discord-link").addEventListener("click", () => {
+      document.querySelector("#status").textContent = "DISCORD @_C0RAZ0N";
       setTimeout(() => document.querySelector("#status").textContent = "AWAKE", 2200);
+    });
+
+    const posterModal = document.querySelector("#poster-modal");
+    const wantedPoster = document.querySelector(".portrait > img:first-child");
+    const closePosterModal = () => posterModal.classList.remove("open");
+    wantedPoster.addEventListener("click", () => posterModal.classList.add("open"));
+    document.querySelector("#poster-modal-close").addEventListener("click", closePosterModal);
+    posterModal.addEventListener("click", (event) => {
+      if (event.target === posterModal) closePosterModal();
+    });
+    addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closePosterModal();
     });
 
     document.querySelector("#copy-button").addEventListener("click", async () => {
