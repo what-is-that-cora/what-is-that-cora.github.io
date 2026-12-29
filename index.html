@@ -416,6 +416,93 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+    .dev-console {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(8, 3, 5, .82);
+      backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      transition: .22s ease;
+    }
+    .dev-console.open { opacity: 1; visibility: visible; }
+    .console-panel {
+      width: min(760px, 100%);
+      max-height: min(760px, calc(100vh - 36px));
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 20px;
+      background: rgba(25, 9, 15, .96);
+      box-shadow: 0 30px 100px rgba(0,0,0,.55);
+    }
+    .console-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(25, 9, 15, .96);
+      backdrop-filter: blur(12px);
+    }
+    .console-header strong { font-family: Georgia, serif; letter-spacing: .08em; }
+    .console-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+    .console-group {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+    .console-group.full { grid-column: 1 / -1; }
+    .console-group label {
+      color: rgba(248,237,241,.66);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .console-input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--pearl);
+      background: rgba(255,255,255,.055);
+      outline: none;
+    }
+    textarea.console-input { min-height: 82px; resize: vertical; }
+    .console-input:focus { border-color: rgba(223,157,177,.55); }
+    .console-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 18px 18px;
+    }
+    .console-button {
+      min-height: 38px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--pearl);
+      background: rgba(255,255,255,.06);
+      cursor: pointer;
+    }
+    .console-button:hover { border-color: rgba(223,157,177,.48); background: rgba(223,157,177,.10); }
+    @media (max-width: 560px) {
+      .console-grid { grid-template-columns: 1fr; }
+      .console-group.full { grid-column: auto; }
+    }
   </style>
 </head>
 <body>
@@ -481,6 +568,67 @@
   <div class="poster-modal" id="poster-modal" role="dialog" aria-modal="true" aria-label="Full wanted poster">
     <button class="icon-button poster-modal-close" id="poster-modal-close" aria-label="Close wanted poster">×</button>
     <img src="assets/wanted-poster.gif" alt="Full Boa Hancock wanted poster featuring Corazon">
+  </div>
+
+  <div class="dev-console" id="dev-console" role="dialog" aria-modal="true" aria-label="Developer customization console">
+    <div class="console-panel">
+      <header class="console-header">
+        <strong>DEV CONSOLE</strong>
+        <button class="icon-button" id="console-close" aria-label="Close developer console">×</button>
+      </header>
+      <div class="console-grid">
+        <div class="console-group">
+          <label for="custom-name">Display name</label>
+          <input class="console-input" id="custom-name" value="Cora">
+        </div>
+        <div class="console-group">
+          <label for="custom-pronouns">Pronouns</label>
+          <input class="console-input" id="custom-pronouns" value="he/him">
+        </div>
+        <div class="console-group">
+          <label for="custom-github">GitHub username</label>
+          <input class="console-input" id="custom-github" value="what-is-that-cora">
+        </div>
+        <div class="console-group">
+          <label for="custom-discord">Discord username</label>
+          <input class="console-input" id="custom-discord" value="_c0raz0n">
+        </div>
+        <div class="console-group full">
+          <label for="custom-role">Role</label>
+          <input class="console-input" id="custom-role" value="Software Developer">
+        </div>
+        <div class="console-group full">
+          <label for="custom-skills">Languages and skills</label>
+          <textarea class="console-input" id="custom-skills">Rust, Ruby, Python, Java, JavaScript, C, C++, C#</textarea>
+        </div>
+        <div class="console-group">
+          <label for="custom-accent">Accent color</label>
+          <input class="console-input" id="custom-accent" type="color" value="#df9bb1">
+        </div>
+        <div class="console-group">
+          <label for="custom-location">Location</label>
+          <input class="console-input" id="custom-location" value="Amazon Lily · Calm Belt">
+        </div>
+        <div class="console-group">
+          <label for="custom-poster">Poster image URL</label>
+          <input class="console-input" id="custom-poster" value="assets/wanted-poster.gif">
+        </div>
+        <div class="console-group">
+          <label for="custom-avatar">Avatar image URL</label>
+          <input class="console-input" id="custom-avatar" value="assets/github-pfp.jpg">
+        </div>
+        <div class="console-group full">
+          <label for="custom-import">Import configuration JSON</label>
+          <textarea class="console-input" id="custom-import" placeholder='{"name":"Cora","accent":"#df9bb1"}'></textarea>
+        </div>
+      </div>
+      <div class="console-actions">
+        <button class="console-button" id="console-apply">Apply changes</button>
+        <button class="console-button" id="console-export">Copy configuration</button>
+        <button class="console-button" id="console-import">Import JSON</button>
+        <button class="console-button" id="console-reset">Reset website</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -611,6 +759,117 @@
         });
       });
     }
+
+    const devConsole = document.querySelector("#dev-console");
+    const consoleFields = {
+      name: document.querySelector("#custom-name"),
+      pronouns: document.querySelector("#custom-pronouns"),
+      github: document.querySelector("#custom-github"),
+      discord: document.querySelector("#custom-discord"),
+      role: document.querySelector("#custom-role"),
+      skills: document.querySelector("#custom-skills"),
+      accent: document.querySelector("#custom-accent"),
+      location: document.querySelector("#custom-location"),
+      poster: document.querySelector("#custom-poster"),
+      avatar: document.querySelector("#custom-avatar")
+    };
+    const defaultConfig = Object.fromEntries(
+      Object.entries(consoleFields).map(([key, field]) => [key, field.value])
+    );
+
+    function openDevConsole() {
+      devConsole.classList.add("open");
+      consoleFields.name.focus();
+    }
+    function closeDevConsole() {
+      devConsole.classList.remove("open");
+    }
+
+    document.querySelector("#console-close").addEventListener("click", closeDevConsole);
+    devConsole.addEventListener("click", (event) => {
+      if (event.target === devConsole) closeDevConsole();
+    });
+
+    let typedUnlockCode = "";
+    addEventListener("keydown", (event) => {
+      if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "c") {
+        event.preventDefault();
+        openDevConsole();
+        return;
+      }
+      if (event.key === "Escape") closeDevConsole();
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key.length !== 1) return;
+      typedUnlockCode = (typedUnlockCode + event.key).slice(-10);
+      if (typedUnlockCode === "Rocks43110") openDevConsole();
+    });
+
+    function readConfig() {
+      return Object.fromEntries(
+        Object.entries(consoleFields).map(([key, field]) => [key, field.value.trim()])
+      );
+    }
+
+    function applyConfig(config) {
+      const next = { ...defaultConfig, ...config };
+      for (const [key, field] of Object.entries(consoleFields)) {
+        if (typeof next[key] === "string") field.value = next[key];
+      }
+
+      document.querySelector("h1").textContent = next.name;
+      document.querySelector(".pronouns").textContent = next.pronouns;
+      document.querySelector(".handle").firstChild.nodeValue = `@${next.github} `;
+      document.querySelector(".about strong").textContent = next.role;
+      document.querySelector(".about").lastChild.nodeValue = "\n            " + next.skills;
+      document.querySelector(".footer-row span:first-child").textContent = next.location;
+      document.querySelector("#discord-link").href =
+        `https://discord.com/users/${discordUserId}`;
+      document.querySelector("#discord-link .link-copy span").textContent = `@${next.discord}`;
+      document.querySelector(".link[href*='github.com']").href =
+        `https://github.com/${next.github}`;
+      document.querySelector(".avatar").src = next.avatar;
+      document.querySelector(".portrait > img:first-child").src = next.poster;
+      document.querySelector(".poster-modal img").src = next.poster;
+      document.documentElement.style.setProperty("--rose", next.accent);
+
+      localStorage.setItem("corazon-site-config", JSON.stringify(next));
+    }
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("corazon-site-config"));
+        if (saved) applyConfig(saved);
+      } catch (_) {}
+    }
+
+    document.querySelector("#console-apply").addEventListener("click", () => {
+      applyConfig(readConfig());
+    });
+    document.querySelector("#console-export").addEventListener("click", async () => {
+      const json = JSON.stringify(readConfig(), null, 2);
+      try {
+        await navigator.clipboard.writeText(json);
+        document.querySelector("#console-export").textContent = "Copied";
+        setTimeout(() => document.querySelector("#console-export").textContent =
+          "Copy configuration", 1200);
+      } catch (_) {
+        document.querySelector("#custom-import").value = json;
+      }
+    });
+    document.querySelector("#console-import").addEventListener("click", () => {
+      try {
+        applyConfig(JSON.parse(document.querySelector("#custom-import").value));
+        document.querySelector("#custom-import").value = "";
+      } catch (_) {
+        document.querySelector("#custom-import").placeholder = "Invalid JSON";
+      }
+    });
+    document.querySelector("#console-reset").addEventListener("click", () => {
+      localStorage.removeItem("corazon-site-config");
+      location.reload();
+    });
+
+    loadConfig();
 
     const canvas = document.querySelector("#particles");
     const ctx = canvas.getContext("2d");
