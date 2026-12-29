@@ -3,27 +3,520 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>what-is-that-cora</title>
+  <meta name="theme-color" content="#17070d">
+  <meta name="description" content="Cora's personal profile">
+  <title>Corazon — Pirate Empress</title>
+  <link rel="icon" href="assets/github-pfp.jpg">
   <style>
-    :root { color-scheme: dark; }
+    :root {
+      --ink: #12060a;
+      --wine: #41111f;
+      --rose: #df9bb1;
+      --pearl: #f8edf1;
+      --gold: #dfbd72;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      min-height: 100vh;
       margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--pearl);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(153, 52, 86, .24), transparent 28rem),
+        radial-gradient(circle at 82% 70%, rgba(215, 173, 114, .10), transparent 26rem),
+        linear-gradient(135deg, #10050a 0%, #281019 55%, #12070b 100%);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      opacity: .12;
+      background-image:
+        linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle, black, transparent 78%);
+    }
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .7;
+    }
+    #cursor-glow {
+      position: fixed;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(229, 151, 183, .11), transparent 68%);
+      pointer-events: none;
+      z-index: 20;
+    }
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      min-height: 100vh;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 34px 0;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: inherit;
+      text-decoration: none;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 50%;
       display: grid;
       place-items: center;
-      font-family: system-ui, sans-serif;
-      background: #0d1117;
-      color: #f0f6fc;
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
     }
-    main { text-align: center; padding: 2rem; }
-    h1 { margin-bottom: 0.5rem; }
-    p { color: #8b949e; }
+    .nav-tools { display: flex; gap: 8px; }
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 50%;
+      color: var(--pearl);
+      background: rgba(255,255,255,.055);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: .25s ease;
+    }
+    .icon-button:hover {
+      transform: translateY(-3px);
+      border-color: rgba(223, 157, 177, .55);
+      background: rgba(223, 157, 177, .12);
+    }
+    .profile-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      min-height: 590px;
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 28px;
+      overflow: hidden;
+      background: rgba(30, 10, 17, .74);
+      box-shadow:
+        0 28px 80px rgba(0,0,0,.42),
+        inset 0 1px rgba(255,255,255,.04);
+      backdrop-filter: blur(18px);
+      transform-style: preserve-3d;
+      animation: reveal 1s cubic-bezier(.2,.75,.2,1) both;
+    }
+    .portrait {
+      position: relative;
+      min-height: 590px;
+      overflow: hidden;
+      background: #241019;
+      border-right: 1px solid rgba(255,255,255,.09);
+    }
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+      filter: saturate(.82) contrast(1.04);
+      transition: transform .8s cubic-bezier(.2,.75,.2,1), filter .4s ease;
+    }
+    .profile-card:hover .portrait img {
+      transform: scale(1.035);
+      filter: saturate(.95) contrast(1.05);
+    }
+    .portrait::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 50%, rgba(30,10,17,.25));
+      pointer-events: none;
+    }
+    .status-chip {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 999px;
+      background: rgba(18,6,10,.72);
+      backdrop-filter: blur(14px);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #78d7a5;
+      box-shadow: 0 0 14px #78d7a5;
+    }
+    .content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 50px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--rose);
+    }
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .avatar-wrap {
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .avatar {
+      width: 88px;
+      height: 88px;
+      display: block;
+      border: 2px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 14px 34px rgba(0,0,0,.35);
+    }
+    .avatar-badge {
+      position: absolute;
+      right: 1px;
+      bottom: 3px;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #241019;
+      border-radius: 50%;
+      background: #78d7a5;
+      box-shadow: 0 0 12px rgba(120,215,165,.5);
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(46px, 7vw, 82px);
+      line-height: .88;
+      letter-spacing: -.055em;
+      font-weight: 500;
+      text-wrap: balance;
+    }
+    .handle {
+      margin: 10px 0 0;
+      color: rgba(248,237,241,.58);
+      font-size: 15px;
+      letter-spacing: .06em;
+    }
+    .about {
+      max-width: 590px;
+      margin: 28px 0;
+      color: rgba(248,237,241,.72);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    .about strong { color: var(--pearl); }
+    .links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .link {
+      position: relative;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 15px;
+      color: inherit;
+      text-decoration: none;
+      background: rgba(255,255,255,.045);
+      transition: .25s ease;
+      overflow: hidden;
+    }
+    .link::after {
+      content: "↗";
+      margin-left: auto;
+      color: rgba(248,237,241,.35);
+      transition: .25s ease;
+    }
+    .link:hover {
+      transform: translateY(-3px);
+      border-color: rgba(223,157,177,.38);
+      background: rgba(223,157,177,.10);
+      box-shadow: 0 16px 30px rgba(0,0,0,.16);
+    }
+    .link:hover::after { color: var(--pearl); transform: translate(2px,-2px); }
+    .link-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(255,255,255,.07);
+      font-size: 16px;
+    }
+    .link-copy { display: grid; gap: 2px; }
+    .link-copy strong { font-size: 13px; }
+    .link-copy span { color: rgba(248,237,241,.45); font-size: 11px; }
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      color: rgba(248,237,241,.38);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .footer-row span:last-child { font-variant-numeric: tabular-nums; }
+    .petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .petal {
+      position: absolute;
+      width: 8px;
+      height: 13px;
+      border-radius: 90% 10% 90% 10%;
+      background: rgba(255, 180, 205, .8);
+      animation: fall 7s linear forwards;
+    }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(24px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fall {
+      to { transform: translate(var(--drift), 110vh) rotate(720deg); opacity: 0; }
+    }
+    @media (max-width: 900px) {
+      .shell { width: min(680px, calc(100% - 28px)); justify-content: flex-start; }
+      .profile-card { grid-template-columns: 1fr; }
+      .portrait { height: 430px; min-height: 430px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+      .portrait img { object-position: 50% 34%; }
+      .content { padding: 34px; }
+    }
+    @media (max-width: 560px) {
+      .shell { width: calc(100% - 20px); padding: 12px 0 24px; }
+      nav { margin-bottom: 12px; }
+      .brand { font-size: 14px; }
+      .profile-card { border-radius: 20px; }
+      .portrait { height: 310px; min-height: 310px; }
+      .content { padding: 24px 18px 20px; }
+      .identity { gap: 12px; }
+      .avatar { width: 68px; height: 68px; }
+      h1 { font-size: 46px; }
+      .about { margin: 20px 0; line-height: 1.55; }
+      .links { grid-template-columns: 1fr; }
+      .footer-row { margin-top: 18px; }
+      #cursor-glow { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>what-is-that-cora</h1>
-    <p>My website is live.</p>
-  </main>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div id="cursor-glow" aria-hidden="true"></div>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+  <div class="shell">
+    <nav>
+      <a class="brand" href="#" aria-label="Home">
+        <span class="brand-mark">♛</span>
+        <span>Corazon</span>
+      </a>
+      <div class="nav-tools">
+        <button class="icon-button" id="petal-button" title="Cherry blossoms" aria-label="Drop cherry blossoms">❀</button>
+        <button class="icon-button" id="copy-button" title="Copy GitHub" aria-label="Copy GitHub profile link">⧉</button>
+      </div>
+    </nav>
+
+    <main class="profile-card" id="profile-card">
+      <aside class="portrait" aria-label="Wanted poster">
+        <img src="assets/wanted-poster.gif" alt="Boa Hancock wanted poster featuring Corazon">
+        <div class="status-chip"><span class="status-dot"></span><span id="status">AWAKE</span></div>
+      </aside>
+
+      <section class="content">
+        <div>
+          <div class="eyebrow">Pirate Empress</div>
+          <div class="identity">
+            <div class="avatar-wrap">
+              <img class="avatar" src="assets/github-pfp.jpg" alt="what-is-that-cora GitHub profile picture">
+              <span class="avatar-badge"></span>
+            </div>
+            <div>
+              <h1>Cora</h1>
+              <p class="handle">@what-is-that-cora</p>
+            </div>
+          </div>
+          <p class="about">
+            <strong>One look, one heartbeat.</strong><br>
+            Exploring code, art, and the sea — wherever curiosity leads.
+          </p>
+
+          <div class="links">
+            <a class="link" href="https://github.com/what-is-that-cora" target="_blank" rel="noreferrer">
+              <span class="link-icon">GH</span>
+              <span class="link-copy"><strong>GitHub</strong><span>View my repositories</span></span>
+            </a>
+            <a class="link" href="#" id="discord-link">
+              <span class="link-icon">DC</span>
+              <span class="link-copy"><strong>Discord</strong><span>Connect with me</span></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-row">
+          <span>Amazon Lily · East Blue</span>
+          <span id="clock">00:00:00</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cursorGlow = document.querySelector("#cursor-glow");
+    const profileCard = document.querySelector("#profile-card");
+
+    if (!matchMedia("(pointer: coarse)").matches) {
+      window.addEventListener("pointermove", (event) => {
+        cursorGlow.style.left = event.clientX + "px";
+        cursorGlow.style.top = event.clientY + "px";
+      });
+      profileCard.addEventListener("pointermove", (event) => {
+        if (reducedMotion) return;
+        const rect = profileCard.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        profileCard.style.transform = `perspective(1000px) rotateY(${x * 2.2}deg) rotateX(${y * -2.2}deg)`;
+      });
+      profileCard.addEventListener("pointerleave", () => {
+        profileCard.style.transform = "";
+      });
+    }
+
+    function updateClock() {
+      document.querySelector("#clock").textContent =
+        new Intl.DateTimeFormat([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function dropPetals(amount = 28) {
+      const layer = document.querySelector("#petals");
+      for (let i = 0; i < amount; i++) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.top = (-30 - Math.random() * 100) + "px";
+        petal.style.setProperty("--drift", (Math.random() * 240 - 120) + "px");
+        petal.style.animationDelay = (Math.random() * 1.2) + "s";
+        petal.style.transform = `rotate(${Math.random() * 360}deg)`;
+        layer.appendChild(petal);
+        petal.addEventListener("animationend", () => petal.remove());
+      }
+    }
+
+    document.querySelector("#petal-button").addEventListener("click", () => dropPetals());
+    document.querySelector("#discord-link").addEventListener("click", (event) => {
+      event.preventDefault();
+      document.querySelector("#status").textContent = "CONTACT VIA GITHUB";
+      setTimeout(() => document.querySelector("#status").textContent = "AWAKE", 2200);
+    });
+
+    document.querySelector("#copy-button").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("https://github.com/what-is-that-cora");
+        const button = document.querySelector("#copy-button");
+        button.textContent = "✓";
+        setTimeout(() => button.textContent = "⧉", 1600);
+      } catch (_) {}
+    });
+
+    const canvas = document.querySelector("#particles");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeParticles() {
+      canvas.width = innerWidth * devicePixelRatio;
+      canvas.height = innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      particles = Array.from({ length: Math.min(55, Math.floor(innerWidth / 22)) }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 1.3 + .2,
+        vx: (Math.random() - .5) * .12,
+        vy: (Math.random() - .5) * .12,
+        a: Math.random() * .35 + .08
+      }));
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = innerWidth;
+        if (p.x > innerWidth) p.x = 0;
+        if (p.y < 0) p.y = innerHeight;
+        if (p.y > innerHeight) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(238, 183, 202, ${p.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    if (!reducedMotion) {
+      resizeParticles();
+      addEventListener("resize", resizeParticles);
+      animateParticles();
+      setTimeout(() => dropPetals(14), 650);
+    }
+  </script>
 </body>
 </html>
