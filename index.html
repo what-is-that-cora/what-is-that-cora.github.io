@@ -152,6 +152,23 @@
       background: linear-gradient(90deg, transparent 50%, rgba(30,10,17,.25));
       pointer-events: none;
     }
+    .boa-preview {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 3;
+      width: 112px;
+      height: 64px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0,0,0,.38);
+      transform: rotate(2deg);
+      transition: .3s ease;
+    }
+    .profile-card:hover .boa-preview {
+      transform: rotate(-1deg) translateY(-3px) scale(1.04);
+    }
     .status-chip {
       position: absolute;
       left: 18px;
@@ -375,6 +392,7 @@
     <main class="profile-card" id="profile-card">
       <aside class="portrait" aria-label="Wanted poster">
         <img src="assets/wanted-poster.gif" alt="Boa Hancock wanted poster featuring Corazon">
+        <img class="boa-preview" src="assets/boa-hancock.gif" alt="Boa Hancock">
         <div class="status-chip"><span class="status-dot"></span><span id="status">AWAKE</span></div>
       </aside>
 
