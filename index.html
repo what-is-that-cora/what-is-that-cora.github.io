@@ -133,7 +133,7 @@
     .profile-card {
       position: relative;
       display: grid;
-      grid-template-columns: 390px 1fr;
+      grid-template-columns: 1fr;
       min-height: 590px;
       border: 1px solid rgba(255,255,255,.11);
       border-radius: 28px;
@@ -162,33 +162,6 @@
       transition: opacity .3s ease;
     }
     .profile-card:hover::before { opacity: 1; }
-    .portrait {
-      position: relative;
-      min-height: 590px;
-      overflow: hidden;
-      background: #241019;
-      border-right: 1px solid rgba(255,255,255,.09);
-    }
-    .portrait > img:first-child {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: 50% 50%;
-      filter: saturate(.82) contrast(1.04);
-      transition: transform .8s cubic-bezier(.2,.75,.2,1), filter .4s ease;
-      cursor: zoom-in;
-    }
-    .profile-card:hover .portrait > img:first-child {
-      transform: scale(1.035);
-      filter: saturate(.95) contrast(1.05);
-    }
-    .portrait::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent 50%, rgba(30,10,17,.25));
-      pointer-events: none;
-    }
     .bounty-section {
       width: min(720px, 100%);
       margin: 110px auto 20px;
@@ -224,7 +197,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 18px;
-      padding: 22px 24px;
+      min-height: 132px;
+      padding: 28px 32px;
       border: 1px solid rgba(223,157,177,.25);
       border-radius: 18px;
       color: inherit;
@@ -237,10 +211,18 @@
       border-color: rgba(223,157,177,.56);
       background: linear-gradient(110deg, rgba(143,53,85,.36), rgba(255,255,255,.07));
     }
-    .community-copy { display: grid; gap: 5px; }
-    .community-copy strong { font-size: 16px; }
-    .community-copy span { color: rgba(248,237,241,.5); font-size: 13px; }
-    .community-arrow { color: var(--rose); font-size: 24px; }
+    .community-copy { display: grid; gap: 8px; }
+    .community-copy strong {
+      font-size: clamp(24px, 4vw, 38px);
+      line-height: 1.08;
+    }
+    .community-copy span {
+      color: var(--rose);
+      font-size: clamp(18px, 2.6vw, 25px);
+      font-weight: 650;
+      letter-spacing: .02em;
+    }
+    .community-arrow { color: var(--rose); font-size: 36px; }
     .bounty-heading {
       display: inline-flex;
       align-items: center;
@@ -306,13 +288,12 @@
       right: 18px;
     }
     .status-chip {
-      position: absolute;
-      left: 18px;
-      bottom: 18px;
-      z-index: 2;
+      position: relative;
       display: flex;
       align-items: center;
       gap: 8px;
+      width: fit-content;
+      margin: 22px 0 30px;
       padding: 9px 12px;
       border: 1px solid rgba(255,255,255,.13);
       border-radius: 999px;
@@ -497,9 +478,6 @@
     }
     @media (max-width: 900px) {
       .shell { width: min(680px, calc(100% - 28px)); justify-content: flex-start; }
-      .profile-card { grid-template-columns: 1fr; }
-      .portrait { height: 430px; min-height: 430px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.09); }
-      .portrait img { object-position: 50% 34%; }
       .content { padding: 34px; }
       .below-fold { margin-top: 70px; }
       .bounty-section { margin-top: 70px; }
@@ -508,14 +486,14 @@
       .shell { width: calc(100% - 20px); padding: 12px 0 24px; }
       nav { margin-bottom: 12px; }
       .brand { font-size: 14px; }
-      .profile-card { border-radius: 20px; }
-      .portrait { height: 310px; min-height: 310px; }
+      .profile-card { border-radius: 20px; min-height: 0; }
       .content { padding: 24px 18px 20px; }
       .identity { gap: 12px; }
       .avatar { width: 68px; height: 68px; }
       h1 { font-size: 46px; }
       .about { margin: 20px 0; line-height: 1.55; }
       .links { grid-template-columns: 1fr; }
+      .community-link { min-height: 112px; padding: 22px 20px; }
       .footer-row { margin-top: 18px; }
       #cursor-glow { display: none; }
     }
@@ -628,14 +606,10 @@
     </nav>
 
     <main class="profile-card" id="profile-card">
-      <aside class="portrait" aria-label="Boa Hancock portrait">
-        <img src="assets/boa-hancock.gif" alt="Animated Boa Hancock portrait">
-        <div class="status-chip"><span class="status-dot" id="status-dot"></span><span id="status">CONNECTING</span></div>
-      </aside>
-
       <section class="content">
         <div>
           <div class="eyebrow">Welcome</div>
+          <div class="status-chip"><span class="status-dot" id="status-dot"></span><span id="status">CONNECTING</span></div>
           <div class="identity">
             <div class="avatar-wrap">
               <img class="avatar" src="assets/github-pfp.jpg" alt="what-is-that-cora GitHub profile picture">
@@ -682,7 +656,7 @@
       <a class="community-link" href="https://opcdiscord.com" target="_blank" rel="noreferrer">
         <span class="community-copy">
           <strong>Join One Piece Community</strong>
-          <span>Meet fellow fans and set sail together · opcdiscord.com</span>
+          <span>opcdiscord.com</span>
         </span>
         <span class="community-arrow" aria-hidden="true">↗</span>
       </a>
