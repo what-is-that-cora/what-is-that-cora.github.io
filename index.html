@@ -1146,7 +1146,8 @@
       resizeParticles();
       addEventListener("resize", resizeParticles);
       animateParticles();
-      setTimeout(() => dropPetals(14), 650);
+      dropPetals(14);
+      setInterval(() => dropPetals(3), 900);
     }
   </script>
 </body>
