@@ -126,6 +126,22 @@
       transform-style: preserve-3d;
       animation: reveal 1s cubic-bezier(.2,.75,.2,1) both;
     }
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgba(255, 188, 212, .095),
+        transparent 68%
+      );
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+    .profile-card:hover::before { opacity: 1; }
     .portrait {
       position: relative;
       min-height: 590px;
@@ -152,23 +168,6 @@
       inset: 0;
       background: linear-gradient(90deg, transparent 50%, rgba(30,10,17,.25));
       pointer-events: none;
-    }
-    .boa-preview {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      z-index: 3;
-      width: 112px;
-      height: 64px;
-      object-fit: cover;
-      border: 1px solid rgba(255,255,255,.24);
-      border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(0,0,0,.38);
-      transform: rotate(2deg);
-      transition: .3s ease;
-    }
-    .profile-card:hover .boa-preview {
-      transform: rotate(-1deg) translateY(-3px) scale(1.04);
     }
     .poster-modal {
       position: fixed;
@@ -224,6 +223,12 @@
       border-radius: 50%;
       background: #78d7a5;
       box-shadow: 0 0 14px #78d7a5;
+      transition: .3s ease;
+    }
+    .status-dot[data-state="online"] { background: #78d7a5; box-shadow: 0 0 14px #78d7a5; }
+    .status-dot[data-state="idle"] { background: #e4b75f; box-shadow: 0 0 14px #e4b75f; }
+    .status-dot[data-state="dnd"] { background: #ed7785; box-shadow: 0 0 14px #ed7785; }
+    .status-dot[data-state="offline"] { background: #747b84; box-shadow: none; }
     }
     .content {
       position: relative;
@@ -292,6 +297,13 @@
       color: rgba(248,237,241,.58);
       font-size: 15px;
       letter-spacing: .06em;
+    }
+    .pronouns {
+      display: inline-block;
+      margin-left: 8px;
+      color: rgba(248,237,241,.38);
+      font-size: 12px;
+      letter-spacing: .04em;
     }
     .about {
       max-width: 590px;
@@ -425,8 +437,7 @@
     <main class="profile-card" id="profile-card">
       <aside class="portrait" aria-label="Wanted poster">
         <img src="assets/wanted-poster.gif" alt="Boa Hancock wanted poster featuring Corazon">
-        <img class="boa-preview" src="assets/boa-hancock.gif" alt="Boa Hancock">
-        <div class="status-chip"><span class="status-dot"></span><span id="status">AWAKE</span></div>
+        <div class="status-chip"><span class="status-dot" id="status-dot"></span><span id="status">CONNECTING</span></div>
       </aside>
 
       <section class="content">
@@ -439,12 +450,12 @@
             </div>
             <div>
               <h1>Cora</h1>
-              <p class="handle">@what-is-that-cora</p>
+              <p class="handle">@what-is-that-cora <span class="pronouns">he/him</span></p>
             </div>
           </div>
           <p class="about">
-            <strong>One look, one heartbeat.</strong><br>
-            Exploring code, art, and the sea — wherever curiosity leads.
+            <strong>Software Developer</strong><br>
+            Rust, Ruby, Python, Java, JavaScript, C, C++, C#
           </p>
 
           <div class="links">
@@ -488,6 +499,8 @@
         const x = (event.clientX - rect.left) / rect.width - 0.5;
         const y = (event.clientY - rect.top) / rect.height - 0.5;
         profileCard.style.transform = `perspective(1000px) rotateY(${x * 2.2}deg) rotateX(${y * -2.2}deg)`;
+        profileCard.style.setProperty("--spot-x", (event.clientX - rect.left) + "px");
+        profileCard.style.setProperty("--spot-y", (event.clientY - rect.top) + "px");
       });
       profileCard.addEventListener("pointerleave", () => {
         profileCard.style.transform = "";
@@ -518,9 +531,50 @@
 
     document.querySelector("#petal-button").addEventListener("click", () => dropPetals());
     document.querySelector("#discord-link").addEventListener("click", () => {
-      document.querySelector("#status").textContent = "DISCORD @_C0RAZ0N";
-      setTimeout(() => document.querySelector("#status").textContent = "AWAKE", 2200);
+      document.querySelector("#status").textContent = "OPENING DISCORD";
     });
+
+    const discordUserId = "1263620256350343282";
+    const statusDot = document.querySelector("#status-dot");
+    const statusText = document.querySelector("#status");
+    const avatarBadge = document.querySelector(".avatar-badge");
+
+    async function updateDiscordStatus() {
+      try {
+        const response = await fetch(`https://api.lanyard.rest/v1/users/${discordUserId}`, {
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Discord status unavailable");
+        const payload = await response.json();
+        if (!payload.success) throw new Error("Discord status unavailable");
+
+        const discord = payload.data;
+        const state = discord.discord_status || "offline";
+        const customActivity = discord.activities?.find((activity) => activity.type === 4);
+        const playingActivity = discord.activities?.find((activity) =>
+          activity.type === 0 || activity.type === 1 || activity.type === 2
+        );
+        const label = customActivity?.state || playingActivity?.name ||
+          ({ online: "ONLINE", idle: "AWAY", dnd: "DO NOT DISTURB", offline: "OFFLINE" }[state]);
+
+        statusDot.dataset.state = state;
+        statusText.textContent = label.toUpperCase();
+        avatarBadge.dataset.state = state;
+        avatarBadge.style.background =
+          { online: "#78d7a5", idle: "#e4b75f", dnd: "#ed7785", offline: "#747b84" }[state];
+        avatarBadge.style.boxShadow =
+          state === "offline" ? "none" : `0 0 12px ${avatarBadge.style.background}`;
+      } catch (_) {
+        statusDot.dataset.state = "offline";
+        statusText.textContent = "STATUS UNAVAILABLE";
+        avatarBadge.dataset.state = "offline";
+        avatarBadge.style.background = "#747b84";
+        avatarBadge.style.boxShadow = "none";
+      }
+    }
+
+    updateDiscordStatus();
+    setInterval(updateDiscordStatus, 30000);
 
     const posterModal = document.querySelector("#poster-modal");
     const wantedPoster = document.querySelector(".portrait > img:first-child");
@@ -542,6 +596,21 @@
         setTimeout(() => button.textContent = "⧉", 1600);
       } catch (_) {}
     });
+
+    if (!matchMedia("(pointer: coarse)").matches) {
+      document.querySelectorAll(".link").forEach((link) => {
+        link.addEventListener("pointermove", (event) => {
+          if (reducedMotion) return;
+          const rect = link.getBoundingClientRect();
+          const x = event.clientX - rect.left - rect.width / 2;
+          const y = event.clientY - rect.top - rect.height / 2;
+          link.style.transform = `translate(${x * .025}px, ${y * .035 - 3}px)`;
+        });
+        link.addEventListener("pointerleave", () => {
+          link.style.transform = "";
+        });
+      });
+    }
 
     const canvas = document.querySelector("#particles");
     const ctx = canvas.getContext("2d");
