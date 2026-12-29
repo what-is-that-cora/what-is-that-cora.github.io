@@ -57,6 +57,53 @@
       pointer-events: none;
       z-index: 20;
     }
+    #cursor-dot,
+    #cursor-ring {
+      position: fixed;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+    #cursor-dot {
+      width: 5px;
+      height: 5px;
+      background: #f8edf1;
+      box-shadow: 0 0 12px rgba(248, 237, 241, .75);
+    }
+    #cursor-ring {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(223, 157, 177, .62);
+      transition: width .18s ease, height .18s ease, border-color .18s ease, background .18s ease;
+    }
+    body.cursor-active #cursor-dot,
+    body.cursor-active #cursor-ring { opacity: 1; }
+    body.cursor-hover #cursor-ring {
+      width: 52px;
+      height: 52px;
+      border-color: rgba(248, 237, 241, .82);
+      background: rgba(223, 157, 177, .08);
+    }
+    #waves {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      z-index: -1;
+      width: 100%;
+      height: 180px;
+      pointer-events: none;
+      opacity: .6;
+    }
+    .magnetic-letter {
+      display: inline-block;
+      will-change: transform;
+      transition: transform .22s cubic-bezier(.2, .75, .2, 1);
+    }
+    .magnetic-letter.space { width: .28em; }
     .shell {
       width: min(1180px, calc(100% - 40px));
       min-height: 100vh;
@@ -314,7 +361,6 @@
     .status-dot[data-state="idle"] { background: #e4b75f; box-shadow: 0 0 14px #e4b75f; }
     .status-dot[data-state="dnd"] { background: #ed7785; box-shadow: 0 0 14px #ed7785; }
     .status-dot[data-state="offline"] { background: #747b84; box-shadow: none; }
-    }
     .content {
       position: relative;
       display: flex;
@@ -496,6 +542,8 @@
       .community-link { min-height: 112px; padding: 22px 20px; }
       .footer-row { margin-top: 18px; }
       #cursor-glow { display: none; }
+      #cursor-dot, #cursor-ring { display: none; }
+      #waves { height: 120px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -591,13 +639,16 @@
 </head>
 <body>
   <canvas id="particles" aria-hidden="true"></canvas>
+  <canvas id="waves" aria-hidden="true"></canvas>
   <div id="cursor-glow" aria-hidden="true"></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
   <div class="petals" id="petals" aria-hidden="true"></div>
   <div class="shell">
     <nav>
       <a class="brand" href="#" aria-label="Home">
         <span class="brand-mark">♛</span>
-        <span>Corazon</span>
+        <span data-magnetic-text>Corazon</span>
       </a>
       <div class="nav-tools">
         <button class="icon-button" id="petal-button" title="Cherry blossoms" aria-label="Drop cherry blossoms">❀</button>
@@ -616,7 +667,7 @@
               <span class="avatar-badge"></span>
             </div>
             <div>
-              <h1>Cora</h1>
+              <h1 data-magnetic-text>Cora</h1>
               <p class="handle">@what-is-that-cora <span class="pronouns">he/him</span></p>
             </div>
           </div>
@@ -646,7 +697,7 @@
 
     <section class="below-fold" aria-label="More about Cora">
       <article class="welcome-panel">
-        <h2>Welcome aboard.</h2>
+        <h2 data-magnetic-text>Welcome aboard.</h2>
         <p>
           I'm Cora, a software developer who enjoys building things with Rust, Ruby, Python,
           Java, JavaScript, C, C++, and C#. Take a look around, check out my work on GitHub,
@@ -655,7 +706,7 @@
       </article>
       <a class="community-link" href="https://opcdiscord.com" target="_blank" rel="noreferrer">
         <span class="community-copy">
-          <strong>Join One Piece Community</strong>
+          <strong data-magnetic-text>Join One Piece Community</strong>
           <span>opcdiscord.com</span>
         </span>
         <span class="community-arrow" aria-hidden="true">↗</span>
@@ -885,6 +936,7 @@
       }
 
       document.querySelector("h1").textContent = next.name;
+      setupMagneticText(document.querySelector("h1"));
       document.querySelector(".pronouns").textContent = next.pronouns;
       document.querySelector(".handle").firstChild.nodeValue = `@${next.github} `;
       document.querySelector(".about strong").textContent = next.role;
@@ -938,6 +990,122 @@
     });
 
     loadConfig();
+    setupMagneticText();
+
+    function setupMagneticText(root = document) {
+      root.querySelectorAll("[data-magnetic-text]").forEach((element) => {
+        if (element.dataset.magneticReady === "true") return;
+        const text = element.textContent;
+        element.textContent = "";
+        Array.from(text).forEach((character) => {
+          const letter = document.createElement("span");
+          letter.className = "magnetic-letter" + (character === " " ? " space" : "");
+          letter.textContent = character === " " ? "\u00a0" : character;
+          element.appendChild(letter);
+        });
+        element.dataset.magneticReady = "true";
+      });
+      if (root.matches && root.matches("[data-magnetic-text]") &&
+          root.dataset.magneticReady !== "true") {
+        const text = root.textContent;
+        root.textContent = "";
+        Array.from(text).forEach((character) => {
+          const letter = document.createElement("span");
+          letter.className = "magnetic-letter" + (character === " " ? " space" : "");
+          letter.textContent = character === " " ? "\u00a0" : character;
+          root.appendChild(letter);
+        });
+        root.dataset.magneticReady = "true";
+      }
+    }
+
+    if (!matchMedia("(pointer: coarse)").matches) {
+      const cursorDot = document.querySelector("#cursor-dot");
+      const cursorRing = document.querySelector("#cursor-ring");
+      let ringX = innerWidth / 2;
+      let ringY = innerHeight / 2;
+      let pointerX = ringX;
+      let pointerY = ringY;
+
+      addEventListener("pointermove", (event) => {
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        document.body.classList.add("cursor-active");
+        cursorDot.style.left = pointerX + "px";
+        cursorDot.style.top = pointerY + "px";
+      });
+      document.documentElement.addEventListener("mouseleave", () => {
+        document.body.classList.remove("cursor-active");
+      });
+      document.querySelectorAll("a, button, .bounty-poster").forEach((element) => {
+        element.addEventListener("pointerenter", () => document.body.classList.add("cursor-hover"));
+        element.addEventListener("pointerleave", () => document.body.classList.remove("cursor-hover"));
+      });
+
+      function animateCursor() {
+        ringX += (pointerX - ringX) * .16;
+        ringY += (pointerY - ringY) * .16;
+        cursorRing.style.left = ringX + "px";
+        cursorRing.style.top = ringY + "px";
+
+        document.querySelectorAll("[data-magnetic-text]").forEach((element) => {
+          element.querySelectorAll(".magnetic-letter").forEach((letter) => {
+            const rect = letter.getBoundingClientRect();
+            const dx = pointerX - (rect.left + rect.width / 2);
+            const dy = pointerY - (rect.top + rect.height / 2);
+            const distance = Math.hypot(dx, dy);
+            if (distance < 72) {
+              const strength = (72 - distance) / 72;
+              letter.style.transform =
+                `translate(${dx * strength * .18}px, ${dy * strength * .18}px) rotate(${dx * strength * .08}deg)`;
+            } else {
+              letter.style.transform = "";
+            }
+          });
+        });
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+    }
+
+    const waveCanvas = document.querySelector("#waves");
+    const waveContext = waveCanvas.getContext("2d");
+
+    function resizeWaves() {
+      waveCanvas.width = innerWidth * devicePixelRatio;
+      waveCanvas.height = 180 * devicePixelRatio;
+      waveContext.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+
+    function drawWaves(time = 0) {
+      const width = innerWidth;
+      const height = 180;
+      waveContext.clearRect(0, 0, width, height);
+      const colors = [
+        "rgba(223, 157, 177, 0.055)",
+        "rgba(223, 157, 177, 0.035)",
+        "rgba(248, 237, 241, 0.025)"
+      ];
+      colors.forEach((color, layer) => {
+        waveContext.beginPath();
+        waveContext.moveTo(0, height);
+        for (let x = 0; x <= width + 12; x += 12) {
+          const y = 76 + layer * 18 +
+            Math.sin(x * .012 + time * .00045 + layer * 1.4) * (13 - layer * 2) +
+            Math.sin(x * .004 - time * .00025 + layer) * 9;
+          waveContext.lineTo(x, y);
+        }
+        waveContext.lineTo(width, height);
+        waveContext.closePath();
+        waveContext.fillStyle = color;
+        waveContext.fill();
+      });
+      if (!reducedMotion) requestAnimationFrame(drawWaves);
+    }
+
+    resizeWaves();
+    addEventListener("resize", resizeWaves);
+    drawWaves();
 
     const canvas = document.querySelector("#particles");
     const ctx = canvas.getContext("2d");
